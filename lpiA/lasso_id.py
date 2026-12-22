@@ -13,7 +13,7 @@ The upstream repository is used unmodified; only its checkpoint is required:
 Set env LASSOPEPTIDE_CLASSIFIER_DIR if it lives elsewhere.
 
 Standalone usage:
-    python -m prp49.lasso_id -i peptides.fasta -o lasso_probs.csv \
+    python -m lpiA.lasso_id -i peptides.fasta -o lasso_probs.csv \
         --checkpoint ../LassoPeptideClassifier/checkpoints/best_model.pt \
         --esm-model ../esm2_35M_hf
 """

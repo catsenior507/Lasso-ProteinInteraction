@@ -11,7 +11,7 @@ Composite = weighted z-score fusion (weights configurable).  The output is the
 deliverable a screening funnel actually consumes: a shortlist, not a Kd number.
 
 Usage:
-  python -m prp49.candidates --config config_rank.yaml \
+  python -m lpiA.candidates --config config_rank.yaml \
       --peptides ../mvp_cpu/scan_peptides_ext.csv --targets ../mvp_cpu/scan_targets.fasta \
       --cls_ckpt runs_improved/checkpoints/fold0_best.pt \
       --rank_ckpt runs_rank/checkpoints/fold0_best.pt \

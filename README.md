@@ -1,10 +1,12 @@
-# LPI-Lasso、PRP49 与 advlasso
+# LPI-A 与 LPI-B 两版（`lpiA` / `lpiB`）及 advlasso
 
-- **LPI-Lasso（`lpiB`）**：以 ESM-2 和 LassoESM 编码序列，经双线性注意力网络（BAN）融合后回归 AutoDock Vina 对接分数。
-- **PRP49（`prp49`）**：独立的实验包，支持分类、回归、交叉验证与结果评估；配置、数据列和检查点格式与 `lpiB` 不通用。
+- **LPI-B（`lpiB`，LPI-Lasso）**：以 ESM-2 和 LassoESM 编码序列，经双线性注意力网络（BAN）融合后回归 AutoDock Vina 对接分数。
+- **LPI-A（`lpiA`，PRP49）**：独立的实验包，支持分类、回归、交叉验证与结果评估；配置、数据列和检查点格式与 `lpiB` 不通用。
 - **advlasso**：AutoDock Vina 的 Lasso 肽 PDBQT 处理与对接工具。
 
-**注意：** `lpiB` 的 `energy` 是计算得到的 Vina 对接分数，不是实验测定的结合自由能或亲和力。`prp49` 的标签含义取决于所用数据集与任务。
+两版为并列实现：`lpiA` 为 PRP49 的相互作用预测与候选筛选流水线（原 `prp49` 目录），`lpiB` 为 LPI-Lasso 结合能回归基线。
+
+**注意：** `lpiB` 的 `energy` 是计算得到的 Vina 对接分数，不是实验测定的结合自由能或亲和力。`lpiA` 的标签含义取决于所用数据集与任务。
 
 ## 仓库结构
 
@@ -18,7 +20,7 @@
 │   ├── lpiLasso.py          # LPILasso 模型定义
 │   ├── dataset.py           # CSV 数据集、分词与批处理
 │   └── ban.py               # BAN 实现
-├── prp49/                   # 配置驱动的独立实验包
+├── lpiA/                   # 配置驱动的独立实验包（PRP49，原 prp49）
 ├── advlasso/                # PDBQT 处理及对接工具
 ├── data/                    # Git 跟踪的 train.csv、test.csv、pairs.csv
 ├── LassoESM/                # 本地预训练编码器，不随克隆提供
@@ -44,9 +46,9 @@ python -m pip install torch transformers pandas numpy
 | Lasso 肽编码器 | 将完整的 LassoESM 模型文件放在根目录的 `LassoESM/`，包括模型配置与权重。仅克隆仓库不会得到它。 |
 | 已训练检查点 | 推理默认读取 `model_weight/lpiLasso1.pth`；可从[项目权重页面](https://huggingface.co/LioXue/lpi/tree/main)获取匹配的权重，或通过 `--weights` 指定已有检查点。 |
 
-编码器和检查点单个文件可达数 GB，不建议将它们直接提交到 Git。`prp49` 还需要 PyYAML、scikit-learn 和 SciPy；Vina 和 MGLTools 仅用于 `advlasso`，运行 `lpiB` 不需要安装它们。
+编码器和检查点单个文件可达数 GB，不建议将它们直接提交到 Git。`lpiA` 还需要 PyYAML、scikit-learn 和 SciPy；Vina 和 MGLTools 仅用于 `advlasso`，运行 `lpiB` 不需要安装它们。
 
-## LPI-Lasso
+## LPI-B：LPI-Lasso（`lpiB`）
 
 ### 模型结构
 
@@ -225,15 +227,15 @@ python -m advlasso.translasso default.pdbqt lasso_friendly.pdbqt
 
 ## 第三方组件与许可
 
-- **双线性注意力（BAN）层声明**：[lpiB/ban.py](lpiB/ban.py) 与 [prp49/ban.py](prp49/ban.py) 中的 BAN 层改编自开源的 BAN 方法及 MultiPPIMI 项目公开实现，相关著作权归原作者与原项目所有。
+- **双线性注意力（BAN）层声明**：[lpiB/ban.py](lpiB/ban.py) 与 [lpiA/ban.py](lpiA/ban.py) 中的 BAN 层改编自开源的 BAN 方法及 MultiPPIMI 项目公开实现，相关著作权归原作者与原项目所有；本项目仅作应用，不主张该部分著作权。
 - ESM2、LassoESM、AutoDock Vina 和 MGLTools 均属于第三方组件，遵循各自的上游许可。
 - `ban.py` 改编自 MultiPPIMI 中的 BAN 实现，使用或再分发时应遵循原始 BAN 与 MultiPPIMI 的许可要求。
 - 本仓库当前没有显式的 `LICENSE` 文件；在公开复用或再发布前，应明确选择并添加许可证。
 - 本代码仅用于计算研究，不构成医疗、临床或药物开发建议。
 
-## prp49 预测与筛选流水线
+## LPI-A 预测与筛选流水线（`lpiA`，PRP49）
 
-`prp49/` 是 PRP49 项目的 Python 包。它与 **LPI-Lasso** 共用同一双编码器 + 双线性注意力设计
+`lpiA/` 是 PRP49 项目的 Python 包（原 `prp49` 目录）。它与 **LPI-Lasso** 共用同一双编码器 + 双线性注意力设计
 （ESM-2 编码蛋白、LassoESM 编码 Lasso 肽），但输出为**相互作用概率（分类）与亲和力（回归）**，
 并补齐了分组交叉验证、全矩阵扫描与候选排序模块。
 
@@ -264,30 +266,30 @@ python -m advlasso.translasso default.pdbqt lasso_friendly.pdbqt
 
 ### 用法
 
-以下是入口示例，不是开箱即用的实验命令：仓库没有随附 PRP49 的 YAML 配置、实验输入或检查点。运行前请准备相应文件；建议传入绝对路径，或从仓库根目录运行并核对配置内的相对路径。`lpiB` 的 `.pth` 权重不能直接作为 PRP49 检查点。
+以下是入口示例，不是开箱即用的实验命令：仓库没有随附 PRP49 的 YAML 配置、实验输入或检查点。运行前请准备相应文件；建议传入绝对路径，或从仓库根目录运行并核对配置内的相对路径。`lpiB` 的 `.pth` 权重不能直接作为 `lpiA` 检查点。
 
 ```bash
 # 交叉验证训练
-python -m prp49.train --config config.yaml --device cuda
+python -m lpiA.train --config config.yaml --device cuda
 
 # 肽 × 靶点矩阵扫描
-python -m prp49.scan --config config.yaml --ckpt run/checkpoints/fold0_best.pt \
+python -m lpiA.scan --config config.yaml --ckpt run/checkpoints/fold0_best.pt \
     --peptides peptides.csv --targets targets.fasta
 
 # 候选排序
-python -m prp49.candidates --config config.yaml \
+python -m lpiA.candidates --config config.yaml \
     --peptides peptides.csv --targets targets.fasta \
     --cls_ckpt run/checkpoints/fold0_best.pt --out candidates.csv
 
 # 评估与 Lasso 肽判别
-python -m prp49.eval --config config.yaml --ckpt run/checkpoints/fold0_best.pt
-python -m prp49.lasso_id -i seqs.csv -o lasso_probs.csv --checkpoint lasso_cls.pt
+python -m lpiA.eval --config config.yaml --ckpt run/checkpoints/fold0_best.pt
+python -m lpiA.lasso_id -i seqs.csv -o lasso_probs.csv --checkpoint lasso_cls.pt
 ```
 
-> **数据与检查点提示**：`prp49` 的配对表使用 `prot_seq` / `pep_seq`，分类需要 `label`，回归使用配置指定的数值列（默认 `energy`）。仓库自带的 CSV 使用 `protein seq` / `lasso seq`，且对接分数不能当作二元标签。[通用评估加载器](prp49/eval.py) 同时支持训练保存的封装检查点（`foldN_best.pt`）、续训用的 partial 检查点以及裸 `state_dict`；格式差异由 `ckpt.load_state` / `ckpt.load_model_state` 统一处理。
+> **数据与检查点提示**：`lpiA` 的配对表使用 `prot_seq` / `pep_seq`，分类需要 `label`，回归使用配置指定的数值列（默认 `energy`）。仓库自带的 CSV 使用 `protein seq` / `lasso seq`，且对接分数不能当作二元标签。[通用评估加载器](lpiA/eval.py) 同时支持训练保存的封装检查点（`foldN_best.pt`）、续训用的 partial 检查点以及裸 `state_dict`；格式差异由 `ckpt.load_state` / `ckpt.load_model_state` 统一处理。
 
 ### 交叉验证与评估约定
 
-- `python -m prp49.train` 的早停和最佳轮选择使用从训练折中切出的 inner validation（`cfg.train.inner_val_frac`，默认 0.1；设为 0 时回退为用测试折早停，并打印警告）；测试折只在最后评估一次。
+- `python -m lpiA.train` 的早停和最佳轮选择使用从训练折中切出的 inner validation（`cfg.train.inner_val_frac`，默认 0.1；设为 0 时回退为用测试折早停，并打印警告）；测试折只在最后评估一次。
 - `cv_summary.json` 的每个 fold 记录 `fold`、`n_test` 与 `early_stop` 来源；`--fold N` 时 `overall_*` 只统计该折真正预测过的行，并带 `single_fold` / `overall_scope`。
 - `energy + dual_head` 模式下指标由 affinity head 计算；`eval.py` 读取 `data.energy_col` 指定的数值标签列。

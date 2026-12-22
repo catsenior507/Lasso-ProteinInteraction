@@ -1,4 +1,4 @@
-"""PRP49 refactored package: Lasso peptide - protein interaction predictor.
+"""LPI-A package (PRP49): Lasso peptide - protein interaction predictor.
 
 Modules: config / data / model / losses / train / eval / scan
 """
